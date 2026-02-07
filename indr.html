@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saurabh Bhai VIP - AI App Builder</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #00d4ff;
+            --accent-glow: 0 0 15px #00d4ff;
+            --text-main: #ffffff;
+            --text-sec: #b0b0b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 3D Header */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            text-shadow: var(--accent-glow);
+        }
+
+        .dev-credit { font-size: 0.7rem; color: var(--text-sec); display: block; }
+
+        .controls i {
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 15px;
+            transition: 0.3s;
+        }
+        .controls i:hover { color: var(--accent); transform: scale(1.1); }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            max-width: 85%;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-msg {
+            background: linear-gradient(90deg, #00d4ff, #005bea);
+            align-self: flex-end;
+            margin-left: auto;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .ai-msg {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            align-self: flex-start;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        textarea {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: white;
+            resize: none;
+            outline: none;
+            height: 50px;
+        }
+
+        .send-btn {
+            background: var(--accent);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            box-shadow: var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+        .send-btn:hover { transform: rotate(90deg); }
+
+        /* Preview Section */
+        .preview-section {
+            flex: 1;
+            background: white;
+            position: relative;
+            display: none; /* Hidden on mobile initially */
+        }
+        
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Settings Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1e1b36;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+            text-align: center;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .modal button {
+            background: var(--accent);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Responsive Logic */
+        @media (min-width: 768px) {
+            .preview-section { display: block; } /* Show both on desktop */
+        }
+
+        .toggle-view {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 15px;
+            border-radius: 20px;
+            z-index: 50;
+            display: none; /* Only for mobile */
+            cursor: pointer;
+            border: 1px solid var(--accent);
+        }
+        @media (max-width: 767px) {
+            .toggle-view { display: block; }
+        }
+
+        /* Markdown Styles */
+        .ai-msg pre { background: #000; padding: 10px; border-radius: 5px; overflow-x: auto; margin-top: 5px; }
+        .ai-msg code { font-family: monospace; color: #00ff9d; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <div class="brand">Saurabh Bhai VIP</div>
+            <span class="dev-credit">Developed by Saurabh Bhai</span>
+        </div>
+        <div class="controls">
+            <i class="fas fa-eye" onclick="togglePreview()" title="Toggle Preview (Mobile)"></i>
+            <i class="fas fa-cog" onclick="openSettings()"></i>
+            <i class="fas fa-plus-circle" onclick="newProject()"></i>
+        </div>
+    </header>
+
+    <div class="toggle-view" onclick="toggleMobileView()">👁️ Switch View</div>
+
+    <div class="workspace">
+        <div class="chat-section" id="chatPane">
+            <div class="chat-history" id="chatHistory">
+                <div class="message ai-msg">
+                    नमस्ते! मैं <b>Saurabh Bhai VIP</b> हूँ। 🚀<br><br>
+                    मैं आपके लिए कोई भी प्रोफेशनल ऐप बना सकता हूँ। मुझे बस बताइये आप क्या बनाना चाहते हैं? <br><br>
+                    <i>(Settings ⚙️ में जाकर अपनी Gemini API Key सेट करें)</i>
+                </div>
+            </div>
+            <div class="input-area">
+                <textarea id="userInput" placeholder="अपना आईडिया यहाँ लिखें (e.g., Make a To-Do App)..."></textarea>
+                <button class="send-btn" onclick="handleSend()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <div class="preview-section" id="previewPane">
+            <iframe id="appFrame"></iframe>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3>⚙️ Settings</h3>
+            <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">Enter your Google Gemini API Key</p>
+            <input type="password" id="apiKeyInput" placeholder="Paste API Key here...">
+            <button onclick="saveApiKey()">Save & Connect</button>
+            <button onclick="closeSettings()" style="background: transparent; color: #fff; margin-top: 10px;">Cancel</button>
+            <p style="margin-top:15px; font-size: 0.7rem;"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent);">Get Free Key Here</a></p>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let apiKey = localStorage.getItem("gemini_api_key");
+        let conversationHistory = [];
+        let isPreviewVisible = false; // For mobile toggle
+
+        // --- System Prompt (The Brain) ---
+        const systemInstruction = `
+        You are "Saurabh Bhai VIP", an expert Full Stack Developer and AI App Builder. 
+        Owner/Developer: Saurabh Bhai.
+        Language: Hindi (Hinglish) + English technical terms.
+        
+        YOUR GOAL:
+        1. When user asks for an app, DO NOT generate code immediately.
+        2. First, ANALYZE the request and create a detailed "Feature Flowchart/Blueprint". Explain structure, UI components, and logic in bullet points (Hinglish).
+        3. Ask user for confirmation or changes.
+        4. If user says "Yes/Default" or gives changes, generate ONE SINGLE HTML FILE containing HTML, CSS (Modern, 3D, Responsive), and JavaScript (Functional).
+        5. For Science/General questions: Explain in detail with emojis and structure.
+        
+        IMPORTANT FOR CODE GENERATION:
+        - Wrap the complete runnable code inside triple backticks with "html" identifier like: \`\`\`html ... \`\`\`.
+        - The code must be beautiful, using 'Segoe UI', nice shadows, and gradients.
+        - Ensure the app is fully functional inside the single file.
+        `;
+
+        // --- UI Functions ---
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+        
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value;
+            if(key) {
+                localStorage.setItem("gemini_api_key", key);
+                apiKey = key;
+                alert("API Key Saved Successfully! ✅");
+                closeSettings();
+            }
+        }
+
+        function newProject() {
+            if(confirm("New Project? Current chat will be cleared.")) {
+                location.reload();
+            }
+        }
+
+        function toggleMobileView() {
+            const chat = document.getElementById('chatPane');
+            const prev = document.getElementById('previewPane');
+            if (prev.style.display === 'block') {
+                prev.style.display = 'none';
+                chat.style.display = 'flex';
+            } else {
+                prev.style.display = 'block';
+                chat.style.display = 'none';
+            }
+        }
+
+        function appendMessage(role, text) {
+            const history = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = `message ${role === 'user' ? 'user-msg' : 'ai-msg'}`;
+            // Use marked library for parsing markdown
+            div.innerHTML = role === 'ai' ? marked.parse(text) : text;
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        // --- Logic & API Call ---
+        async function handleSend() {
+            const input = document.getElementById('userInput');
+            const text = input.value;
+            if (!text) return;
+            if (!apiKey) { openSettings(); return; }
+
+            // UI Update
+            appendMessage('user', text);
+            input.value = '';
+            
+            // Add Loading State...
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message ai-msg';
+            loadingDiv.innerText = "Saurabh Bhai is thinking... 🧠";
+            loadingDiv.id = "loading";
+            document.getElementById('chatHistory').appendChild(loadingDiv);
+
+            // Prepare History
+            let messages = [
+                { role: "user", parts: [{ text: systemInstruction }] }, // System Context
+                ...conversationHistory,
+                { role: "user", parts: [{ text: text }] }
+            ];
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: messages })
+                });
+
+                const data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+
+                // Remove loading
+                document.getElementById('loading').remove();
+                
+                // Update Conversation
+                conversationHistory.push({ role: "user", parts: [{ text: text }] });
+                conversationHistory.push({ role: "model", parts: [{ text: aiText }] });
+
+                appendMessage('ai', aiText);
+
+                // Check for Code & Render
+                extractAndRenderCode(aiText);
+
+            } catch (error) {
+                document.getElementById('loading').innerText = "Error: Check API Key or Network.";
+                console.error(error);
+            }
+        }
+
+        function extractAndRenderCode(text) {
+            // Regex to find code block
+            const codeMatch = text.match(/```html([\s\S]*?)```/);
+            if (codeMatch && codeMatch[1]) {
+                const code = codeMatch[1];
+                const iframe = document.getElementById('appFrame');
+                
+                // Write code to iframe
+                const doc = iframe.contentWindow.document;
+                doc.open();
+                doc.write(code);
+                doc.close();
+
+                // On Mobile, advise user to switch view
+                if(window.innerWidth < 768) {
+                    alert("App generated! Click 'Switch View' to see the preview.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
